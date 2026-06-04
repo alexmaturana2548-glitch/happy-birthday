@@ -1,0 +1,436 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Lato:wght@300;400&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  #app {
+    min-height: 600px;
+    background: #f5ede3;
+    position: relative;
+    overflow: hidden;
+    font-family: 'Lato', sans-serif;
+  }
+
+  .petal { position: fixed; pointer-events: none; animation: petalFall linear infinite; opacity: 0; z-index: 1; }
+  @keyframes petalFall {
+    0%   { transform: translateY(-30px) translateX(0) rotate(0deg); opacity: 0; }
+    10%  { opacity: 0.7; }
+    90%  { opacity: 0.5; }
+    100% { transform: translateY(110vh) translateX(40px) rotate(540deg); opacity: 0; }
+  }
+
+  .page { display: none; flex-direction: column; align-items: center; justify-content: center; min-height: 600px; padding: 2.5rem 1.5rem 4rem; position: relative; z-index: 2; animation: fadeIn 0.5s ease; }
+  .page.active { display: flex; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+  .serif-title { font-family: 'Playfair Display', serif; font-style: italic; color: #6b2737; }
+  .serif-body { font-family: 'Cormorant Garamond', serif; color: #4a2c2a; font-size: 17px; line-height: 1.9; }
+  .label-sm { font-family: 'Lato', sans-serif; font-weight: 300; letter-spacing: 0.15em; text-transform: uppercase; font-size: 11px; color: #a07060; }
+  .card { background: #fffaf5; border: 1px solid #e8d5c4; border-radius: 2px; padding: 2rem; max-width: 480px; width: 100%; position: relative; }
+  .card-corner { position: absolute; font-size: 18px; opacity: 0.45; }
+  .divider { width: 60px; height: 1px; background: #d4a89a; margin: 0.75rem auto; }
+
+  /* Envelope */
+  .env-hint { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 16px; color: #8b5c50; margin-bottom: 2rem; }
+  .envelope-outer { width: 220px; height: 155px; margin: 0 auto 1.5rem; position: relative; cursor: pointer; filter: drop-shadow(0 8px 24px rgba(107,39,55,0.15)); transition: transform 0.3s; }
+  .envelope-outer:hover { transform: scale(1.04) translateY(-4px); }
+  .env-body { position: absolute; inset: 0; background: #fffaf5; border: 1.5px solid #d4a89a; border-radius: 2px; }
+  .env-flap { position: absolute; top: 0; left: 0; right: 0; height: 78px; clip-path: polygon(0 0, 100% 0, 50% 100%); background: #f0d5c8; border-bottom: 1px solid #d4a89a; transform-origin: top center; transition: transform 0.6s cubic-bezier(0.4,0,0.2,1); z-index: 2; }
+  .envelope-outer.open .env-flap { transform: rotateX(180deg); }
+  .env-seal { position: absolute; top: 30%; left: 50%; transform: translate(-50%,-50%); font-size: 28px; z-index: 3; transition: opacity 0.3s; }
+  .envelope-outer.open .env-seal { opacity: 0; }
+  .env-lines { position: absolute; bottom: 0; left: 0; right: 0; height: 77px; clip-path: polygon(0 100%, 50% 0, 100% 100%); background: #e8c9b8; border-top: 1px solid #d4a89a; }
+  .tap-hint { font-family: 'Lato', sans-serif; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: #a07060; animation: breathe 2s ease-in-out infinite; }
+  @keyframes breathe { 0%,100%{opacity:0.4} 50%{opacity:1} }
+
+  /* Letter */
+  .letter-to { font-family: 'Playfair Display', serif; font-style: italic; font-size: 22px; color: #6b2737; margin-bottom: 1.25rem; border-bottom: 1px solid #e8d5c4; padding-bottom: 0.75rem; }
+  .letter-body { margin-bottom: 1rem; }
+  .letter-sig { font-family: 'Playfair Display', serif; font-style: italic; font-size: 18px; color: #9b3a4a; text-align: right; margin-top: 1.25rem; }
+
+  /* Countdown */
+  .cd-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 1.25rem; }
+  .cd-unit { background: #fffaf5; border: 1px solid #e8d5c4; border-radius: 2px; padding: 1rem 0.5rem; text-align: center; }
+  .cd-num { font-family: 'Playfair Display', serif; font-size: 30px; color: #6b2737; display: block; line-height: 1; }
+  .cd-lbl { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: #a07060; margin-top: 6px; display: block; font-family: 'Lato', sans-serif; }
+  .tz-badge { display: inline-block; background: #f0d5c8; border: 1px solid #d4a89a; border-radius: 2px; padding: 3px 10px; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #6b2737; font-family: 'Lato', sans-serif; margin-bottom: 1rem; }
+  #bday-msg { text-align: center; font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 16px; color: #9b3a4a; min-height: 22px; margin-top: 0.25rem; }
+
+  /* Live clock */
+  .live-clock { text-align: center; margin-bottom: 1rem; }
+  .live-clock .clock-time { font-family: 'Playfair Display', serif; font-size: 15px; color: #6b2737; letter-spacing: 0.05em; }
+  .live-clock .clock-label { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #a07060; font-family: 'Lato', sans-serif; }
+
+  /* Video */
+  .video-upload-zone { border: 1.5px dashed #d4a89a; border-radius: 2px; padding: 2rem 1rem; text-align: center; cursor: pointer; background: #fffaf5; transition: background 0.2s; margin-bottom: 1rem; }
+  .video-upload-zone:hover { background: #f5ede3; }
+  .upload-icon { font-size: 28px; display: block; margin-bottom: 0.5rem; }
+  .video-upload-zone p { font-size: 12px; letter-spacing: 0.08em; color: #a07060; font-family: 'Lato', sans-serif; }
+  .video-player-wrap { position: relative; background: #1a0a0a; border-radius: 2px; overflow: hidden; border: 1px solid #e8d5c4; }
+  .video-player-wrap video { width: 100%; display: block; max-height: 300px; object-fit: contain; background: #1a0a0a; }
+  .vid-controls { display: flex; align-items: center; gap: 10px; padding: 0.6rem 0.75rem; background: #fffaf5; border: 1px solid #e8d5c4; border-top: none; border-radius: 0 0 2px 2px; }
+  .vid-btn { background: none; border: none; cursor: pointer; color: #6b2737; font-size: 16px; padding: 4px; display: flex; align-items: center; transition: opacity 0.2s; }
+  .vid-btn:hover { opacity: 0.65; }
+  .vid-progress { flex: 1; height: 3px; background: #e8d5c4; border-radius: 2px; cursor: pointer; overflow: hidden; }
+  .vid-progress-fill { height: 100%; background: #9b3a4a; border-radius: 2px; width: 0%; transition: width 0.1s linear; }
+  .vid-time { font-family: 'Lato', sans-serif; font-size: 10px; letter-spacing: 0.08em; color: #a07060; white-space: nowrap; min-width: 70px; text-align: right; }
+  .vid-caption { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 14px; color: #a07060; text-align: center; margin-top: 0.5rem; }
+  .vid-remove-btn { background: none; border: 1px solid #d4a89a; border-radius: 2px; color: #9b3a4a; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; padding: 0.35rem 0.9rem; cursor: pointer; font-family: 'Lato', sans-serif; margin-top: 0.5rem; transition: background 0.2s; }
+  .vid-remove-btn:hover { background: #f5ede3; }
+
+  /* Cake */
+  .cake-scene { text-align: center; max-width: 480px; width: 100%; }
+  .wish-card { background: #fffaf5; border: 1px solid #e8d5c4; border-radius: 2px; padding: 1.5rem 1.75rem; margin-top: 1.25rem; font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 18px; color: #4a2c2a; line-height: 1.8; }
+  .wish-to { font-family: 'Playfair Display', serif; font-size: 20px; color: #6b2737; font-style: italic; margin-bottom: 0.75rem; display: block; }
+
+  .nav-btn { margin-top: 1.75rem; background: #6b2737; color: #f5ede3; border: none; border-radius: 2px; padding: 0.7rem 2.5rem; font-family: 'Lato', sans-serif; font-weight: 300; letter-spacing: 0.2em; text-transform: uppercase; font-size: 11px; cursor: pointer; transition: background 0.2s, transform 0.15s; }
+  .nav-btn:hover { background: #9b3a4a; }
+  .nav-btn:active { transform: scale(0.97); }
+
+  .dots { position: fixed; bottom: 1.25rem; left: 50%; transform: translateX(-50%); display: flex; gap: 7px; z-index: 10; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #d4a89a; cursor: pointer; transition: background 0.25s, transform 0.25s; }
+  .dot.active { background: #6b2737; transform: scale(1.4); }
+
+  .spark { position: fixed; pointer-events: none; font-size: 18px; animation: sparkUp 0.9s ease-out forwards; z-index: 30; }
+  @keyframes sparkUp { 0% { opacity: 1; transform: scale(0.6) translateY(0); } 100% { opacity: 0; transform: scale(1.6) translateY(-70px); } }
+
+  /* Birthday mode */
+  @keyframes glow { 0%,100%{text-shadow:0 0 8px #e8924a44} 50%{text-shadow:0 0 18px #e8924a88} }
+  .bday-mode .serif-title { animation: glow 1.5s ease-in-out infinite; }
+</style>
+
+<div id="app">
+  <div id="petals-container"></div>
+
+  <!-- PAGE 1: Envelope -->
+  <div class="page active" id="page1">
+    <div style="text-align:center">
+      <div class="env-hint">A little something, just for you...</div>
+      <div class="envelope-outer" id="env" onclick="openEnvelope()">
+        <div class="env-body"></div>
+        <div class="env-flap"></div>
+        <div class="env-lines"></div>
+        <span class="env-seal">🌹</span>
+      </div>
+      <div class="tap-hint">tap to open</div>
+    </div>
+  </div>
+
+  <!-- PAGE 2: Countdown (auto ET, June 6) -->
+  <div class="page" id="page2">
+    <div class="card" style="max-width:460px">
+      <span class="card-corner" style="top:12px;left:14px">✦</span>
+      <span class="card-corner" style="top:12px;right:14px">✦</span>
+      <div style="text-align:center;margin-bottom:1.25rem">
+        <div class="label-sm" style="margin-bottom:0.5rem">Counting down to</div>
+        <div class="serif-title" style="font-size:22px">June 6th — Your Birthday</div>
+        <div class="divider"></div>
+      </div>
+
+      <div class="live-clock">
+        <div class="clock-label">Current time in Eastern (ET)</div>
+        <div class="clock-time" id="liveClock">—</div>
+      </div>
+
+      <div class="tz-badge">🇺🇸 Eastern Time · UTC−5</div>
+
+      <div class="cd-grid">
+        <div class="cd-unit"><span class="cd-num" id="cd-d">--</span><span class="cd-lbl">Days</span></div>
+        <div class="cd-unit"><span class="cd-num" id="cd-h">--</span><span class="cd-lbl">Hours</span></div>
+        <div class="cd-unit"><span class="cd-num" id="cd-m">--</span><span class="cd-lbl">Mins</span></div>
+        <div class="cd-unit"><span class="cd-num" id="cd-s">--</span><span class="cd-lbl">Secs</span></div>
+      </div>
+      <div id="bday-msg"></div>
+    </div>
+    <button class="nav-btn" onclick="goPage(3)">Next →</button>
+  </div>
+
+  <!-- PAGE 3: Letter -->
+  <div class="page" id="page3">
+    <div class="card">
+      <span class="card-corner" style="top:12px;left:14px">🌸</span>
+      <span class="card-corner" style="bottom:12px;right:14px">🌸</span>
+      <div class="letter-to">To my sweet girl,</div>
+      <div class="serif-body letter-body">Today is the most special day of the year because it's the birthday of the person I love so much.</div>
+      <div class="serif-body letter-body">Thank you for everything you've given me and for being such an amazing part of my life. I hope you're always surrounded by people who love, care for, and appreciate you just the way you deserve.</div>
+      <div class="serif-body letter-body">No matter what happens, I'll always be here for you.</div>
+      <div class="serif-body" style="font-style:italic;color:#9b3a4a">I love you so much. Happy Birthday, my love.</div>
+      <div class="divider" style="margin:1rem 0 0.5rem"></div>
+      <div class="letter-sig">Forever yours 🌹</div>
+    </div>
+    <button class="nav-btn" onclick="goPage(4)">Next →</button>
+  </div>
+
+  <!-- PAGE 4: Video -->
+  <div class="page" id="page4">
+    <div class="card" style="max-width:480px">
+      <span class="card-corner" style="top:12px;left:14px">✦</span>
+      <div style="text-align:center;margin-bottom:1.5rem">
+        <div class="label-sm" style="margin-bottom:0.5rem">our memories</div>
+        <div class="serif-title" style="font-size:22px">A Moment in Time</div>
+        <div class="divider"></div>
+      </div>
+      <div class="video-upload-zone" id="uploadZone" onclick="document.getElementById('vidInput').click()">
+        <span class="upload-icon">🎞</span>
+        <p>tap to upload a video</p>
+        <p style="font-size:10px;margin-top:4px;opacity:0.7">MP4 · MOV · any format</p>
+      </div>
+      <input type="file" id="vidInput" accept="video/*" style="display:none" onchange="loadVideo(event)">
+      <div id="playerWrap" style="display:none">
+        <div class="video-player-wrap">
+          <video id="vidEl" preload="metadata" playsinline></video>
+        </div>
+        <div class="vid-controls">
+          <button class="vid-btn" id="playBtn" onclick="togglePlay()">▶</button>
+          <div class="vid-progress" id="progressBar" onclick="seekVideo(event)">
+            <div class="vid-progress-fill" id="progressFill"></div>
+          </div>
+          <div class="vid-time" id="vidTime">0:00 / 0:00</div>
+          <button class="vid-btn" id="muteBtn" onclick="toggleMute()">🔊</button>
+        </div>
+        <div class="vid-caption">♡ Every moment with you is my favourite</div>
+        <div style="text-align:center"><button class="vid-remove-btn" onclick="removeVideo()">✕ remove</button></div>
+      </div>
+    </div>
+    <button class="nav-btn" onclick="goPage(5)">Next →</button>
+  </div>
+
+  <!-- PAGE 5: Cake -->
+  <div class="page" id="page5">
+    <div class="cake-scene">
+      <div class="label-sm" style="margin-bottom:0.5rem">wishing you the world</div>
+      <div class="serif-title" style="font-size:32px;margin-bottom:0.25rem">Happy Birthday</div>
+      <div class="divider"></div>
+      <svg width="200" height="185" viewBox="0 0 200 185" style="margin:1.25rem auto;display:block" role="img">
+        <title>Birthday cake</title>
+        <ellipse cx="100" cy="178" rx="68" ry="7" fill="#e8c9b8" opacity="0.5"/>
+        <rect x="18" y="120" width="164" height="58" rx="4" fill="#c0736a"/>
+        <rect x="18" y="120" width="164" height="14" rx="4" fill="#a85a52"/>
+        <ellipse cx="36" cy="120" rx="9" ry="6" fill="#f5ede3"/><ellipse cx="62" cy="120" rx="9" ry="6" fill="#f5ede3"/><ellipse cx="88" cy="120" rx="9" ry="6" fill="#f5ede3"/><ellipse cx="114" cy="120" rx="9" ry="6" fill="#f5ede3"/><ellipse cx="140" cy="120" rx="9" ry="6" fill="#f5ede3"/><ellipse cx="166" cy="120" rx="9" ry="6" fill="#f5ede3"/>
+        <rect x="36" y="72" width="128" height="52" rx="4" fill="#b5604e"/>
+        <rect x="36" y="72" width="128" height="13" rx="4" fill="#9b3a4a"/>
+        <ellipse cx="52" cy="72" rx="8" ry="5" fill="#fffaf5"/><ellipse cx="76" cy="72" rx="8" ry="5" fill="#fffaf5"/><ellipse cx="100" cy="72" rx="8" ry="5" fill="#fffaf5"/><ellipse cx="124" cy="72" rx="8" ry="5" fill="#fffaf5"/><ellipse cx="148" cy="72" rx="8" ry="5" fill="#fffaf5"/>
+        <rect x="58" y="34" width="84" height="42" rx="4" fill="#c0736a"/>
+        <rect x="58" y="34" width="84" height="11" rx="4" fill="#a85a52"/>
+        <ellipse cx="70" cy="34" rx="7" ry="5" fill="#f5ede3"/><ellipse cx="90" cy="34" rx="7" ry="5" fill="#f5ede3"/><ellipse cx="110" cy="34" rx="7" ry="5" fill="#f5ede3"/><ellipse cx="130" cy="34" rx="7" ry="5" fill="#f5ede3"/>
+        <rect x="72" y="12" width="7" height="25" rx="2" fill="#f5ede3" stroke="#e8c9b8" stroke-width="0.5"/>
+        <rect x="96" y="9" width="7" height="28" rx="2" fill="#e8c9b8" stroke="#d4a89a" stroke-width="0.5"/>
+        <rect x="120" y="12" width="7" height="25" rx="2" fill="#f5ede3" stroke="#e8c9b8" stroke-width="0.5"/>
+        <ellipse cx="75.5" cy="9" rx="4" ry="6" fill="#e8924a" id="fl1"/>
+        <ellipse cx="99.5" cy="6" rx="4" ry="6" fill="#d4692a" id="fl2"/>
+        <ellipse cx="123.5" cy="9" rx="4" ry="6" fill="#e8924a" id="fl3"/>
+        <text x="100" y="108" font-size="9" text-anchor="middle" fill="#f5ede3" font-family="Lato,sans-serif" font-weight="300" letter-spacing="1">WITH LOVE</text>
+      </svg>
+      <div class="wish-card">
+        <span class="wish-to">To my luv,</span>
+        May every dream you hold become a reality. May every day be full of joy, warmth, and love beyond measure. You deserve every good thing this world has to offer — and so much more.<br><br>
+        <span style="color:#9b3a4a">I love you more than words can say. Happy Birthday. 🌹</span>
+      </div>
+      <button class="nav-btn" onclick="celebrate()">Celebrate ✦</button>
+    </div>
+  </div>
+
+  <div class="dots" id="dots"></div>
+</div>
+
+<script>
+  const TOTAL = 5;
+  let cur = 1;
+
+  // Petals
+  const pc = document.getElementById('petals-container');
+  ['🌸','🌺','🌹','✿','❀','✦'].forEach(sym => {
+    for (let j = 0; j < 2; j++) {
+      const p = document.createElement('div');
+      p.className = 'petal';
+      p.textContent = sym;
+      p.style.left = (Math.random() * 100) + '%';
+      const dur = 5 + Math.random() * 7;
+      p.style.animationDuration = dur + 's';
+      p.style.animationDelay = (Math.random() * dur) + 's';
+      p.style.fontSize = (11 + Math.random() * 8) + 'px';
+      pc.appendChild(p);
+    }
+  });
+
+  // Dots
+  const dotsEl = document.getElementById('dots');
+  for (let i = 1; i <= TOTAL; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 1 ? ' active' : '');
+    d.onclick = () => goPage(i);
+    dotsEl.appendChild(d);
+  }
+  function updateDots() {
+    document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i + 1 === cur));
+  }
+
+  function goPage(n) {
+    document.getElementById('page' + cur).classList.remove('active');
+    cur = n;
+    document.getElementById('page' + n).classList.add('active');
+    updateDots();
+    if (n === 5) startFlames();
+  }
+
+  function openEnvelope() {
+    document.getElementById('env').classList.add('open');
+    setTimeout(() => goPage(2), 650);
+  }
+
+  // ── COUNTDOWN: fixed to June 6, 2026 00:00 Eastern Time ──
+  // Eastern Time = UTC-5 (EDT is UTC-4; June is EDT = UTC-4)
+  // June 6 2026 00:00 EDT = June 6 2026 04:00 UTC
+  const BDAY_UTC = Date.UTC(2026, 5, 6, 4, 0, 0); // month is 0-indexed
+
+  function getETNow() {
+    // Use Intl to get current Eastern time string
+    const etStr = new Date().toLocaleString('en-US', { timeZone: 'America/New_York' });
+    return new Date(etStr);
+  }
+
+  function tickCountdown() {
+    const now = new Date();
+    const nowUTC = now.getTime();
+    const diff = BDAY_UTC - nowUTC;
+
+    // Live ET clock
+    const etTime = new Date().toLocaleTimeString('en-US', {
+      timeZone: 'America/New_York',
+      hour: '2-digit', minute: '2-digit', second: '2-digit',
+      hour12: true
+    });
+    const etDate = new Date().toLocaleDateString('en-US', {
+      timeZone: 'America/New_York',
+      weekday: 'short', month: 'short', day: 'numeric', year: 'numeric'
+    });
+    document.getElementById('liveClock').textContent = etDate + ' · ' + etTime;
+
+    const msg = document.getElementById('bday-msg');
+
+    if (diff <= 0) {
+      // It's her birthday!
+      document.getElementById('cd-d').textContent = '0';
+      document.getElementById('cd-h').textContent = '0';
+      document.getElementById('cd-m').textContent = '0';
+      document.getElementById('cd-s').textContent = '0';
+      msg.textContent = '🌹 Today is her birthday! Happy Birthday, my luv! 🎂';
+      document.getElementById('app').classList.add('bday-mode');
+      celebrate();
+      return;
+    }
+
+    const totalSecs = Math.floor(diff / 1000);
+    const d = Math.floor(totalSecs / 86400);
+    const h = Math.floor((totalSecs % 86400) / 3600);
+    const m = Math.floor((totalSecs % 3600) / 60);
+    const s = totalSecs % 60;
+
+    document.getElementById('cd-d').textContent = d;
+    document.getElementById('cd-h').textContent = String(h).padStart(2,'0');
+    document.getElementById('cd-m').textContent = String(m).padStart(2,'0');
+    document.getElementById('cd-s').textContent = String(s).padStart(2,'0');
+
+    if (d === 0 && h < 1) {
+      msg.textContent = '✦ Less than an hour away... she has no idea 🌹';
+    } else if (d === 0) {
+      msg.textContent = '🌸 Today is the day — Happy Birthday my luv!';
+    } else if (d === 1) {
+      msg.textContent = '✦ Tomorrow is the big day — almost there! 🌸';
+    } else {
+      msg.textContent = '♡ Counting every second until your special day...';
+    }
+  }
+
+  tickCountdown();
+  setInterval(tickCountdown, 1000);
+
+  // Video player
+  let videoURL = null;
+  function loadVideo(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (videoURL) URL.revokeObjectURL(videoURL);
+    videoURL = URL.createObjectURL(file);
+    const vid = document.getElementById('vidEl');
+    vid.src = videoURL;
+    vid.load();
+    document.getElementById('uploadZone').style.display = 'none';
+    document.getElementById('playerWrap').style.display = 'block';
+    vid.addEventListener('timeupdate', updateProgress);
+    vid.addEventListener('loadedmetadata', updateProgress);
+    vid.addEventListener('ended', () => { document.getElementById('playBtn').textContent = '▶'; });
+  }
+  function togglePlay() {
+    const vid = document.getElementById('vidEl');
+    const btn = document.getElementById('playBtn');
+    if (vid.paused) { vid.play(); btn.textContent = '⏸'; }
+    else { vid.pause(); btn.textContent = '▶'; }
+  }
+  function toggleMute() {
+    const vid = document.getElementById('vidEl');
+    const btn = document.getElementById('muteBtn');
+    vid.muted = !vid.muted;
+    btn.textContent = vid.muted ? '🔇' : '🔊';
+  }
+  function updateProgress() {
+    const vid = document.getElementById('vidEl');
+    if (!vid.duration) return;
+    const pct = (vid.currentTime / vid.duration) * 100;
+    document.getElementById('progressFill').style.width = pct.toFixed(1) + '%';
+    document.getElementById('vidTime').textContent = fmtTime(vid.currentTime) + ' / ' + fmtTime(vid.duration);
+  }
+  function seekVideo(e) {
+    const vid = document.getElementById('vidEl');
+    if (!vid.duration) return;
+    const bar = document.getElementById('progressBar');
+    const rect = bar.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    vid.currentTime = ratio * vid.duration;
+  }
+  function fmtTime(t) {
+    const m = Math.floor(t / 60);
+    const s = Math.floor(t % 60);
+    return m + ':' + String(s).padStart(2, '0');
+  }
+  function removeVideo() {
+    const vid = document.getElementById('vidEl');
+    vid.pause(); vid.src = '';
+    if (videoURL) { URL.revokeObjectURL(videoURL); videoURL = null; }
+    document.getElementById('uploadZone').style.display = 'block';
+    document.getElementById('playerWrap').style.display = 'none';
+    document.getElementById('vidInput').value = '';
+    document.getElementById('playBtn').textContent = '▶';
+  }
+
+  // Flames
+  function startFlames() {
+    ['fl1','fl2','fl3'].forEach((id, idx) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      let t = idx * 1.2;
+      setInterval(() => {
+        t += 0.25;
+        el.setAttribute('rx', (3.5 + Math.sin(t) * 1.5).toFixed(1));
+        el.setAttribute('ry', (6 + Math.cos(t * 1.1) * 2).toFixed(1));
+      }, 80);
+    });
+  }
+
+  // Celebrate
+  function celebrate() {
+    const sparks = ['✦','🌹','♡','✿','🌸','✨','💫'];
+    for (let i = 0; i < 22; i++) {
+      setTimeout(() => {
+        const sp = document.createElement('div');
+        sp.className = 'spark';
+        sp.textContent = sparks[Math.floor(Math.random() * sparks.length)];
+        sp.style.left = (8 + Math.random() * 84) + '%';
+        sp.style.top  = (10 + Math.random() * 75) + '%';
+        document.body.appendChild(sp);
+        setTimeout(() => sp.remove(), 900);
+      }, i * 75);
+    }
+  }
+</script>
